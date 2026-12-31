@@ -1,104 +1,175 @@
-# FinTrack — AI-Powered Personal Finance & Expense Management System
+<div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-0F2B46?logo=python&logoColor=white)](https://www.python.org/)
-[![SQL](https://img.shields.io/badge/SQL-SQLite%20%2F%20MySQL%20Ready-0E9F6E?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Streamlit](https://img.shields.io/badge/App-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+# FinTrack
 
-**FinTrack** is my personal finance and expense analysis project built during my final year of **B.Tech in Information Technology**. It helps users record income and expenses in Indian Rupees (`₹`), automatically categorize spending using **NLP and Machine Learning**, detect unusual transactions, track monthly budgets, and analyze financial patterns using **SQL, pandas, NumPy, Matplotlib, Seaborn, and interactive charts**.
+### AI-Powered Personal Finance & Expense Management System
 
-> **Dataset Note:** All records in `data/transactions.csv` (`7,487` Indian financial transactions) are **synthetically generated** using Python (`data/generate_dataset.py`) for learning and project demonstration. They do not represent real bank customers.
+*Track income and expenses in INR (₹), auto-categorize transactions with NLP, spot unusual spending, manage monthly budgets, and analyze financial trends with SQL & interactive dashboards.*
+
+<br/>
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-0F2B46?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![SQLite](https://img.shields.io/badge/SQL-SQLite%203-0E9F6E?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Tests](https://img.shields.io/badge/pytest-10%2F10%20passed-0E9F6E?style=for-the-badge&logo=pytest&logoColor=white)](tests/test_fintrack.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1D466E?style=for-the-badge)](LICENSE)
+
+<br/>
+
+[**Overview**](#-overview) · [**Features**](#-key-features) · [**ML Results**](#-machine-learning--evaluation) · [**Architecture**](#-architecture--database-design) · [**Run Locally**](#-installation--local-setup) · [**Deploy**](#-deployment-streamlit-community-cloud)
+
+</div>
 
 ---
 
-## Skills Used (Aligned with My Background)
+## 📌 Overview
 
-| Area | Tools & Concepts Used in FinTrack |
+**FinTrack** is an end-to-end personal finance and expense analytics web application built with **Python, SQL, pandas, NumPy, Matplotlib, Seaborn, Plotly, scikit-learn, and Streamlit**—using only free, open-source tools with zero paid APIs or external AI services.
+
+It helps Indian users manage personal finances privately in **INR (`₹`)**: record or bulk-upload transactions, automatically categorize expenses using **TF-IDF + Naive Bayes**, catch unusual spending spikes with **Isolation Forest**, track budgets with **80% / 100% alerts**, run live analytical **SQL** queries, and forecast upcoming monthly expenses using **chronological walk-forward validation**.
+
+> [!NOTE]
+> **Synthetic Dataset Disclosure:** The bundled file [`data/transactions.csv`](data/transactions.csv) contains **7,487 synthetically generated Indian financial transactions** (7,235 expenses, 252 income entries across 8 profiles and 24 months: Jan 2025 – Dec 2026) produced deterministically with [`data/generate_dataset.py`](data/generate_dataset.py) (`SEED = 42`). It does **not** contain real customer or banking data.
+
+---
+
+## 📑 Table of Contents
+
+- [Key Features](#-key-features)
+- [Tech Stack](#-tech-stack)
+- [Machine Learning & Evaluation](#-machine-learning--evaluation)
+- [SQL Analytics Highlights](#-sql-analytics-highlights)
+- [Architecture & Database Design](#-architecture--database-design)
+- [Project Structure](#-project-structure)
+- [Quick Start & Demo Account](#-installation--local-setup)
+- [How to Use FinTrack](#-how-to-use-fintrack)
+- [Deployment (Streamlit Community Cloud)](#-deployment-streamlit-community-cloud)
+- [Testing & Verification](#-testing--verification)
+- [What I Learned & Roadmap](#-what-i-learned--future-improvements)
+- [Interview Prep & Resume Bullets](#-interview-prep--resume-bullets)
+- [Author & License](#-author--license)
+
+---
+
+## ✨ Key Features
+
+| Module | Page | Highlights |
+|---|---|---|
+| **Authentication** | [`app.py`](app.py) | Registration, login, salted `PBKDF2-HMAC-SHA256` password hashing, session management, one-click demo login |
+| **Overview Dashboard** | [`1_Overview_Dashboard.py`](pages/1_Overview_Dashboard.py) | KPI cards (Income, Expenses, Net Savings, Savings Rate), date/type/category/mode filters, monthly bar chart, category donut, spending & savings trends, daily heatmap, budget bars, dynamic insights |
+| **Transactions** | [`2_Transactions.py`](pages/2_Transactions.py) | Full CRUD (search, filter, edit, delete), validated CSV bulk import with auto-categorization, Excel-ready CSV export |
+| **Add Transaction** | [`3_Add_Transaction.py`](pages/3_Add_Transaction.py) | Manual income/expense entry with live AI category prediction, confidence score & top-3 probabilities |
+| **Budget Planner** | [`4_Budget_Planner.py`](pages/4_Budget_Planner.py) | Overall & category-wise monthly limits, copy from previous month, planned vs actual chart, **80% warning** & **>100% exceeded** alerts |
+| **AI Categorization** | [`5_AI_Categorization.py`](pages/5_AI_Categorization.py) | Live NLP preprocessing playground, 3-model comparison chart, confusion matrix, bulk audit & manual category overrides |
+| **Spending Analytics** | [`6_Spending_Analytics.py`](pages/6_Spending_Analytics.py) | Live SQL analytics (`RANK()`, `LAG()`, `SUM() OVER()`, `HAVING`), recurring expenses, top transactions, Seaborn boxplot & SQL viewer |
+| **Unusual Spending** | [`7_Unusual_Spending.py`](pages/7_Unusual_Spending.py) | Isolation Forest behavioral anomaly detection with plain-English explanations (*flagged for review, not confirmed fraud*) |
+| **Expense Forecasting** | [`8_Expense_Forecasting.py`](pages/8_Expense_Forecasting.py) | Walk-forward validation comparing 4 models, uncertainty range ribbon, automatic cold-start guard (`≥ 6` months required) |
+| **Reports & Settings** | [`9_Reports_and_Settings.py`](pages/9_Reports_and_Settings.py) | Full CSV & printable HTML summary report downloads, profile/password update, sample data loader, privacy notes |
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technologies |
 |---|---|
-| **Programming** | Python, SQL |
-| **Data Analysis** | pandas, NumPy, Exploratory Data Analysis (EDA), feature engineering, Excel-ready CSV export |
-| **Data Visualization** | Matplotlib, Seaborn, Plotly (interactive charts; CSV exports can also be loaded into Power BI / Tableau) |
-| **Machine Learning** | Classification (Logistic Regression, Multinomial Naive Bayes, Random Forest), NLP (TF-IDF), Anomaly Detection (Isolation Forest), Regression & Time-Series Forecasting, scikit-learn |
-| **Databases** | SQLite (normalized schema, primary/foreign keys, `JOIN`, `GROUP BY`, `HAVING`, `CASE`, CTEs, window functions — standard SQL easily portable to **MySQL**) |
-| **Tools** | Git, GitHub, Jupyter Notebook, VS Code, Streamlit, pytest |
+| **Programming** | Python 3.10+ (verified on 3.13.1), SQL |
+| **Data Analysis & Feature Engineering** | pandas, NumPy, EDA, Excel-compatible CSV import/export |
+| **Visualization** | Plotly (interactive dashboards), Matplotlib, Seaborn *(exports open cleanly in Power BI, Tableau & Excel)* |
+| **Machine Learning & NLP** | scikit-learn, TF-IDF vectorization, Logistic Regression, Multinomial Naive Bayes, Random Forest, Isolation Forest, Linear & Ridge Regression, Joblib |
+| **Database** | SQLite 3 (normalized 3NF schema, foreign keys, `CHECK` constraints, indexes — standard SQL portable to MySQL) |
+| **Web Interface** | Streamlit (multi-page app with custom navy & emerald theme) |
+| **Testing & Tooling** | pytest, Jupyter Notebook, Git, GitHub, VS Code |
 
 ---
 
-## Project Features (10 Pages)
+## 🤖 Machine Learning & Evaluation
 
-1. **Login & Registration (`app.py`)** — Sign up, sign in with salted PBKDF2 password hashing, or click **Launch Demo Dashboard**.
-2. **Overview Dashboard** — KPI cards (Income, Expenses, Net Savings, Savings Rate), filters, monthly bar chart, category donut chart, spending & savings trends, daily heatmap, budget progress bars, dynamic insights, and unusual spending alerts.
-3. **Transactions** — Search, filter, edit, delete, upload CSV (with validation + optional AI auto-categorization), and export CSV (opens directly in **Microsoft Excel** / Power BI / Tableau).
-4. **Add Transaction** — Add income/expenses with live AI category suggestion and confidence scores.
-5. **Budget Planner** — Set monthly Overall & category limits, copy last month's budgets, and get automatic alerts at **80% (Warning)** and **>100% (Exceeded)**.
-6. **AI Expense Categorization** — Test any transaction description, inspect text cleaning/tokens, compare 3 classifiers, view confusion matrix, and manually correct predicted categories.
-7. **Spending Analytics (SQL)** — Live SQL queries for top categories (`RANK()`), month-over-month change (`LAG()`), payment mode share (`SUM() OVER()`), recurring expenses (`HAVING`), average daily spend, highest transactions, and Seaborn boxplot.
-8. **Unusual Spending Detection** — Isolation Forest highlights unusual spending patterns with plain-English explanations (explicitly framed as spending to review, **not** confirmed fraud). Handles users with fewer than 15 expenses gracefully.
-9. **Expense Forecasting** — Compares Naive, 3-Month Moving Average, Linear Regression, and Ridge Regression using chronological walk-forward validation (MAE & RMSE) with uncertainty ranges. Requires at least 6 months of history.
-10. **Reports & Settings** — Download full CSV or printable HTML summary report, update profile/password, load sample data, and view privacy & deployment notes.
+### 1. NLP Expense Categorization ([`ml/train_model.py`](ml/train_model.py))
 
----
+- **Dataset:** `7,235` synthetic Expense transactions across **12 categories** (`Food and Dining`, `Shopping`, `Transportation`, `Healthcare`, `Education`, `Entertainment`, `Bills and Utilities`, `Rent`, `Groceries`, `Travel`, `Investments`, `Other`) with `321` unique cleaned descriptions.
+- **Preprocessing:** Lowercasing, punctuation & receipt-number stripping, domain-safe stopword filtering, and `TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)`.
+- **Leak-Free Evaluation:** On a standard stratified 80/20 split, all three models scored `100.00%` because identical synthetic descriptions appeared in both train and test. To measure real generalization on **unseen descriptions**, primary model selection uses **`GroupShuffleSplit` on cleaned descriptions** (`5,393` train / `1,842` test, description-only input).
 
-## How to Use FinTrack (Quick Guide)
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 | Status |
+|---|---:|---:|---:|---:|---:|:---:|
+| **Multinomial Naive Bayes** | **79.26%** | **69.73%** | **59.93%** | **62.22%** | **77.21%** | **Selected** |
+| Logistic Regression | 71.77% | 66.37% | 64.17% | 60.73% | 73.04% | Benchmarked |
+| Random Forest | 56.24% | 71.20% | 48.65% | 49.28% | 59.56% | Benchmarked |
 
-1. **Sign In** with the demo button (`demo@fintrack.in` / `DemoUser@2026`) or create a new account.
-2. **Add or Import Data** using **Add Transaction** or **Transactions → Bulk Import CSV** (you can leave `category` blank for Expense rows and let the ML model fill it in).
-3. **Set Budgets** in **Budget Planner** for the current month.
-4. **Check Insights & Charts** on **Overview Dashboard** and **Spending Analytics**.
-5. **Explore ML Pages** for categorization testing, unusual spending review, and monthly expense forecasts.
-6. **Export Reports** as CSV (for Excel / Power BI / Tableau) or printable HTML from **Reports & Settings**.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/model_comparison.png" alt="Model Comparison Chart" width="100%"/>
+      <br/><sub><b>Classifier Comparison (Leak-Free Split)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/confusion_matrix.png" alt="Confusion Matrix" width="100%"/>
+      <br/><sub><b>Confusion Matrix — Multinomial Naive Bayes</b></sub>
+    </td>
+  </tr>
+</table>
 
----
+### 2. Unusual Spending Detection ([`ml/anomaly_detection.py`](ml/anomaly_detection.py))
 
-## Results & Evaluation
+- **Algorithm:** `IsolationForest(n_estimators=200)` with user-adjustable sensitivity (`1%–15%`, default `5%`).
+- **Engineered Features (7):** `log1p(amount)`, 7-day rolling spending frequency, category code, leave-one-out category average ratio, overall historical average spend, day of week, and robust deviation score.
+- **Responsible Design:** Flags are explicitly framed as *potentially unusual spending patterns*—never confirmed fraud—with plain-English explanations. Requires at least **15** expense records to build a baseline.
+- **Demo Profile Check:** On `951` demo transactions, flags **46** unusual expenses at 5% sensitivity.
 
-### 1. NLP Expense Categorization (`ml/train_model.py`)
-- **Data:** `7,235` Expense transactions across **12 categories** (`321` unique cleaned descriptions).
-- **Text Preprocessing:** Lowercasing, punctuation & number removal, stopword filtering, and `TfidfVectorizer` (unigrams + bigrams).
-- **Avoiding Data Leakage:** A standard stratified 80/20 split gave `100.00%` for all 3 models because repeated synthetic descriptions appeared in both train and test. To get an honest result on *unseen* descriptions, I evaluated with **`GroupShuffleSplit` on cleaned descriptions** (description-only input):
+### 3. Expense Forecasting ([`ml/forecasting.py`](ml/forecasting.py))
 
-| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 | Weighted F1 |
-|---|---:|---:|---:|---:|---:|
-| **Multinomial Naive Bayes** *(Selected)* | **79.26%** | **69.73%** | **59.93%** | **62.22%** | **77.21%** |
-| Logistic Regression | 71.77% | 66.37% | 64.17% | 60.73% | 73.04% |
-| Random Forest | 56.24% | 71.20% | 48.65% | 49.28% | 59.56% |
-
-![Model Comparison](assets/model_comparison.png)
-![Confusion Matrix](assets/confusion_matrix.png)
-
-### 2. Unusual Spending Detection (`ml/anomaly_detection.py`)
-- Uses **Isolation Forest** (`n_estimators=200`) with engineered features: `log1p(amount)`, 7-day transaction frequency, category code, leave-one-out category ratio, historical average spend, day of week, and deviation score.
-- On the demo profile (`951` transactions), flags **46** potentially unusual expenses at 5% sensitivity with clear explanations.
-
-### 3. Expense Forecasting (`ml/forecasting.py`)
-- Uses chronological walk-forward validation (no future leakage) across 4 models.
-- On the demo profile, **Ridge Regression** achieved the lowest validation error (**RMSE ₹8,367.60**, **MAE ₹7,128.43**).
-
-### 4. Testing & Checks
-- **pytest (`python -m pytest -v`):** **10 / 10 passed** (`tests/test_fintrack.py`) covering auth, password hashing, CRUD, user isolation, CSV validation, NLP predictions, budget alerts, anomaly detection, forecasting, and INR formatting.
-- **Jupyter Notebooks:** Both `notebooks/exploratory_analysis.ipynb` and `notebooks/model_evaluation.ipynb` executed end-to-end with zero errors.
-- **App Smoke Test:** All 10 Streamlit pages ran cleanly via `AppTest` with zero exceptions.
+- **Models Compared:** Naive (Last Month), 3-Month Moving Average, Linear Regression, and Ridge Regression with cyclical `sin`/`cos` month seasonality.
+- **Validation:** Chronological expanding-window **walk-forward validation** (zero future leakage) scored with **MAE** and **RMSE**, plotted with uncertainty bands. Requires at least **6** months of history.
+- **Demo Profile Check:** **Ridge Regression** selected (**RMSE: `₹8,367.60`**, **MAE: `₹7,128.43`**).
 
 ---
 
-## Architecture & Database Design
+## 🗄️ SQL Analytics Highlights
+
+All 10 reference queries live in [`database/queries.sql`](database/queries.sql) and execute live via parameterized placeholders (`?`) with strict `user_id` isolation:
+
+| Business Question | SQL Concept Used |
+|---|---|
+| Total income, expenses, net savings & savings rate | `SUM(CASE WHEN ...)`, `COALESCE` |
+| Monthly savings rate trend | CTE (`WITH monthly_totals AS ...`) |
+| Category & payment-method expenditure share (%) | Window function `SUM(SUM(amount)) OVER ()` |
+| Top 5 spending categories | CTE + `RANK() OVER (ORDER BY total_spent DESC)` |
+| Month-over-month expense change (%) | CTE + `LAG() OVER (ORDER BY month)` |
+| Budget utilization & alert status | `CROSS JOIN`, `LEFT JOIN`, `CASE` (`On Track` / `Warning` / `Exceeded`) |
+| Recurring expense detection | `GROUP BY`, `HAVING COUNT(DISTINCT strftime('%Y-%m', date)) >= 2` |
+| Average daily expenditure & highest-value expenses | CTE, `AVG`, `MAX`, `ORDER BY ... DESC LIMIT 10` |
+
+---
+
+## 🏗️ Architecture & Database Design
 
 ### System Architecture
+
 ```mermaid
 flowchart TB
-    User["User (Web Browser)"] --> UI["Streamlit App (10 Pages)"]
-    UI --> Services["services/ (auth, analytics, budget, insights)"]
-    UI --> ML["ml/ (NLP, Isolation Forest, Forecasting)"]
-    Services --> DB["database/db.py (Parameterized SQL)"]
-    DB --> SQLite[("data/fintrack.db (SQLite)")]
-    DataGen["data/generate_dataset.py"] --> CSV[("data/transactions.csv")]
+    User["User (Web Browser)"] --> UI["Streamlit Multi-Page App (10 Pages)"]
+    UI --> Auth["services/authentication.py"]
+    UI --> Analytics["services/analytics.py"]
+    UI --> Budget["services/budget.py"]
+    UI --> Insights["services/insights.py"]
+    UI --> ML["ml/ (NLP, Anomaly Detection, Forecasting)"]
+
+    Auth --> DB["database/db.py (Parameterized SQL)"]
+    Analytics --> DB
+    Budget --> DB
+    Insights --> Analytics
+    Insights --> Budget
+    DB --> SQLite[("data/fintrack.db")]
+
+    Gen["data/generate_dataset.py"] --> CSV[("data/transactions.csv")]
     CSV --> Train["ml/train_model.py"]
     Train --> Model[("models/expense_categorizer.joblib")]
     Model --> ML
 ```
 
 ### Database ER Diagram
+
 ```mermaid
 erDiagram
     USERS ||--o{ TRANSACTIONS : owns
@@ -111,6 +182,7 @@ erDiagram
         text password_hash
         text created_at
     }
+
     TRANSACTIONS {
         int transaction_id PK
         int user_id FK
@@ -123,6 +195,7 @@ erDiagram
         text merchant
         int is_anomaly_flagged
     }
+
     BUDGETS {
         int budget_id PK
         int user_id FK
@@ -133,103 +206,226 @@ erDiagram
     }
 ```
 
-### Data Flow
+### Data Flow Diagram
+
 ```mermaid
 flowchart LR
-    Input["Manual Entry or CSV Upload"] --> Clean["Validation + NLP Cleaning"]
-    Clean --> Pred["TF-IDF + Naive Bayes"]
-    Pred --> Store["SQLite (user_id isolated)"]
+    Input["Manual Entry / CSV Upload"] --> Val["Input & CSV Validation"]
+    Val --> NLP["TF-IDF + Naive Bayes"]
+    NLP --> Store["SQLite (user_id isolated)"]
     Store --> SQL["SQL Analytics & Budget Alerts"]
     Store --> IF["Isolation Forest"]
-    Store --> FC["Time-Series Forecasting"]
-    SQL --> Charts["Dashboard Charts & Excel CSV Export"]
-    IF --> Charts
-    FC --> Charts
+    Store --> FC["Walk-Forward Forecasting"]
+    SQL --> Dash["Plotly / Seaborn Charts & Reports"]
+    IF --> Dash
+    FC --> Dash
 ```
 
 ---
 
-## Folder Structure
+## 📁 Project Structure
 
 ```text
 FinTrack/
-├── app.py                         # Login, Registration & Demo Login
-├── pages/                         # 9 authenticated Streamlit pages
+├── app.py                              # Entry point: Login, Registration & Demo Login
+├── pages/
+│   ├── 1_Overview_Dashboard.py
+│   ├── 2_Transactions.py
+│   ├── 3_Add_Transaction.py
+│   ├── 4_Budget_Planner.py
+│   ├── 5_AI_Categorization.py
+│   ├── 6_Spending_Analytics.py
+│   ├── 7_Unusual_Spending.py
+│   ├── 8_Expense_Forecasting.py
+│   └── 9_Reports_and_Settings.py
 ├── data/
-│   ├── transactions.csv           # 7,487 synthetic Indian transactions
-│   └── generate_dataset.py        # Reproducible generator (seed=42)
+│   ├── generate_dataset.py             # Reproducible synthetic generator (SEED=42)
+│   └── transactions.csv                # 7,487 synthetic Indian transactions
 ├── database/
-│   ├── db.py                      # Parameterized SQLite helpers
-│   ├── schema.sql                 # Tables, constraints & indexes
-│   └── queries.sql                # 10 analytical SQL queries
+│   ├── schema.sql                      # Normalized 3NF schema, constraints & indexes
+│   ├── queries.sql                     # 10 analytical SQL queries reference
+│   └── db.py                           # Parameterized SQLite CRUD layer
 ├── ml/
-│   ├── train_model.py             # Leak-free training & comparison
-│   ├── categorization.py          # Text cleaning & prediction helper
-│   ├── anomaly_detection.py       # Isolation Forest + explanations
-│   └── forecasting.py             # Walk-forward expense forecasting
+│   ├── categorization.py               # Text cleaning & pipeline inference helper
+│   ├── train_model.py                  # Leak-free training & evaluation script
+│   ├── anomaly_detection.py            # Isolation Forest + plain-English explanations
+│   └── forecasting.py                  # Walk-forward forecasting + uncertainty bands
 ├── models/
-│   ├── expense_categorizer.joblib # Saved TF-IDF + Naive Bayes pipeline
-│   └── categorization_metrics.json
-├── services/                      # auth, analytics, budget, insights
+│   ├── expense_categorizer.joblib      # Saved TF-IDF + Multinomial Naive Bayes pipeline
+│   └── categorization_metrics.json     # Full evaluation metrics & confusion matrices
+├── services/
+│   ├── authentication.py               # Salted PBKDF2-HMAC-SHA256 & demo seeding
+│   ├── analytics.py                    # SQL analytics service
+│   ├── budget.py                       # Budget utilization & alert service
+│   └── insights.py                     # Dynamic rule-based financial insights
 ├── notebooks/
-│   ├── exploratory_analysis.ipynb # EDA with Matplotlib & Seaborn
-│   └── model_evaluation.ipynb     # Model comparison & diagnostics
-├── utils/                         # constants, formatting, validators, ui
-├── tests/test_fintrack.py         # 10 pytest tests
-├── assets/                        # Saved evaluation charts
+│   ├── exploratory_analysis.ipynb      # Executed EDA notebook (Matplotlib & Seaborn)
+│   └── model_evaluation.ipynb          # Executed ML training & evaluation notebook
+├── utils/                              # Constants, INR formatting, validators & UI theme
+├── tests/
+│   └── test_fintrack.py                # 10 pytest unit & integration tests
+├── assets/
+│   ├── model_comparison.png
+│   └── confusion_matrix.png
 ├── .streamlit/config.toml
 ├── requirements.txt
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
 ---
 
-## How to Run Locally (Windows / VS Code)
+## 🚀 Installation & Local Setup
 
 ```powershell
-# 1. Clone this repository
+# 1. Clone the repository
 git clone https://github.com/harshabad07/ai-personal-finance-expense-manager.git
 cd ai-personal-finance-expense-manager
 
-# 2. Create & activate a virtual environment
+# 2. Create and activate a virtual environment (Windows PowerShell)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Run unit tests (optional)
+# 4. (Optional) Regenerate dataset & retrain ML models
+python data/generate_dataset.py
+python -m ml.train_model
+
+# 5. Run automated tests
 pytest -v
 
-# 5. Start the Streamlit app
+# 6. Launch the app
 streamlit run app.py
 ```
 
-**Demo login:** `demo@fintrack.in` / `DemoUser@2026` (or click **Launch Demo Dashboard**).
+The app opens at **`http://localhost:8501`**.
 
-### Deploying on Streamlit Community Cloud
+### Demo Account
+
+The SQLite database and demo account seed automatically on first launch:
+
+| Field | Value |
+|---|---|
+| **Email** | `demo@fintrack.in` |
+| **Password** | `DemoUser@2026` |
+| **One-Click Option** | Click **🚀 Launch Demo Dashboard** on the sign-in screen |
+
+---
+
+## 🧭 How to Use FinTrack
+
+1. **Sign In** with your own account or click **Launch Demo Dashboard** to explore `951` pre-loaded synthetic transactions.
+2. **Add or Import Transactions** via **Add Transaction** (live AI category suggestion) or **Transactions → Bulk Import CSV** (leave `category` blank on expenses to auto-categorize).
+3. **Plan Budgets** in **Budget Planner** for the current month (`80%` triggers warnings, `>100%` triggers exceeded alerts).
+4. **Analyze Trends** on **Overview Dashboard** and **Spending Analytics** using filters for date, type, category, and payment method.
+5. **Inspect AI Pages** for NLP classification testing, unusual spending review (`≥ 15` expenses), and expense forecasts (`≥ 6` months).
+6. **Export Reports** from **Reports & Settings** as Excel-ready CSV files or printable HTML summary reports.
+
+---
+
+## ☁️ Deployment (Streamlit Community Cloud)
+
 1. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
-2. Select **Repository:** `harshabad07/ai-personal-finance-expense-manager`, **Branch:** `main`, **Main file:** `app.py`.
-3. Click **Deploy**.
+2. Click **Create app** → **Deploy a public app from GitHub**.
+3. Enter:
+   - **Repository:** `harshabad07/ai-personal-finance-expense-manager`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+4. Click **Deploy**.
 
-> **Note:** On Streamlit Community Cloud, local SQLite (`data/fintrack.db`) resets when the container sleeps or restarts. For permanent cloud storage, the same SQL schema can be moved to MySQL or PostgreSQL.
-
----
-
-## What I Learned
-
-- **Data leakage can fool you:** Naive train/test splitting gave `100%` accuracy on repeated synthetic text; switching to `GroupShuffleSplit` revealed real unseen-description performance (`79.26%`).
-- **Simple models often win on small text data:** Multinomial Naive Bayes beat Random Forest on sparse TF-IDF n-grams.
-- **SQL goes far beyond `SELECT *`:** Writing CTEs, `RANK()`, `LAG()`, `SUM() OVER()`, `LEFT JOIN`, and `HAVING` queries made dashboards clean and fast.
-- **Feature engineering matters:** Using leave-one-out category averages prevented large outliers from hiding themselves in Isolation Forest.
-- **Time-series needs chronological splits:** Random splits leak future spending; walk-forward validation gives realistic MAE/RMSE estimates.
+> [!IMPORTANT]
+> **SQLite Persistence Limitation:** Streamlit Community Cloud runs in an ephemeral container. New users, transactions, or budgets saved to `data/fintrack.db` may reset when the app sleeps, restarts, or redeploys. Export CSV backups regularly from **Reports & Settings**, or migrate `database/db.py` to a managed MySQL/PostgreSQL database for persistent multi-user hosting.
 
 ---
 
+## ✅ Testing & Verification
 
-**Harsh Abad** — Final-Year B.Tech IT Student, Walchand Institute of Technology, Solapur  
-- GitHub: [github.com/harshabad07](https://github.com/harshabad07)
-- LinkedIn: [linkedin.com/in/harshabad07](https://linkedin.com/in/harshabad07)
-- Email: harshkabad07@gmail.com
+| Check | Command | Result |
+|---|---|---|
+| **Unit & Integration Tests** | `python -m pytest -v` | **10 / 10 passed** (auth, hashing, CRUD, user isolation, CSV validation, NLP predictions, budgets, anomaly detection, forecasting, INR formatting) |
+| **Jupyter Notebooks** | `python -m nbconvert --execute` | Both notebooks executed end-to-end with **zero errors** |
+| **Streamlit Multipage Smoke Test** | `streamlit.testing.v1.AppTest` | **10 / 10 pages** loaded cleanly with **zero exceptions** |
 
-Licensed under the [MIT License](LICENSE).
+---
+
+## 🔒 Security & Privacy
+
+- Salted **PBKDF2-HMAC-SHA256** password hashing (310,000 iterations) with constant-time verification (`hmac.compare_digest`).
+- Parameterized SQL placeholders (`?`) across every database query to prevent SQL injection.
+- Strict `user_id` filtering on every transaction, budget, analytics, and ML operation.
+- No collection of bank passwords, UPI PINs, OTPs, or card numbers—manual entry and CSV uploads only.
+- Local `.db` files and `.streamlit/secrets.toml` are excluded via `.gitignore`.
+
+---
+
+## 💡 What I Learned & Future Improvements
+
+**Key Learnings**
+- Preventing **data leakage** matters: naive splitting gave inflated `100%` scores on repeated synthetic descriptions, while `GroupShuffleSplit` revealed honest unseen-text generalization (`79.26%`).
+- **Simple probabilistic models** (Multinomial Naive Bayes) outperform deeper trees on small, sparse TF-IDF n-gram vocabularies.
+- Analytical **SQL** (`CTE`, `RANK()`, `LAG()`, `SUM() OVER()`, `HAVING`) keeps Python analytics clean, readable, and fast.
+- **Leave-one-out** baselines stop large outliers from masking themselves in Isolation Forest.
+- **Time-series validation** must be chronological to avoid leaking future spending into training.
+
+**Planned Improvements**
+- Add **K-Means clustering** to group months or users into spending personas.
+- Support optional **MySQL / PostgreSQL** backend via environment secrets for permanent cloud persistence.
+- Add interactive **first-time user onboarding checklist** inside the app.
+- Build a companion **Power BI / Tableau** dashboard using exported FinTrack CSV reports.
+
+---
+
+## 🎯 Interview Prep & Resume Bullets
+
+<details>
+<summary><b>3 ATS-Friendly Resume Bullet Points (click to expand)</b></summary>
+<br/>
+
+- Built **FinTrack**, a personal finance and expense management web app using **Python, SQL (SQLite), pandas, NumPy, Streamlit, Matplotlib, Seaborn, and scikit-learn** with login, Excel-ready CSV import/export, budget alerts, and automated testing (**10/10 pytest passed**).
+- Applied **NLP (TF-IDF)** and compared Logistic Regression, **Multinomial Naive Bayes**, and Random Forest on **7,235 synthetic expense transactions (12 categories)** using leak-free `GroupShuffleSplit` (**79.26% accuracy, 62.22% macro F1, 77.21% weighted F1**).
+- Performed **EDA and SQL analytics** (CTEs, `JOIN`, `GROUP BY`, `HAVING`, `RANK()`, `LAG()`), implemented **Isolation Forest** unusual spending alerts, and evaluated monthly expense forecasting models with walk-forward validation (**Ridge Regression, RMSE ₹8,367.60**).
+
+</details>
+
+<details>
+<summary><b>20 Interview Questions & Short Answers (click to expand)</b></summary>
+<br/>
+
+1. **Why SQLite instead of MySQL here?** SQLite needs zero server setup and works smoothly locally and on Streamlit Cloud, while all queries use standard SQL that translates directly to MySQL.
+2. **How do you prevent SQL injection?** Every query uses parameterized `?` placeholders—user input is never concatenated into SQL strings.
+3. **How are user records kept separate?** Every read, update, delete, budget query, and ML call filters explicitly by the logged-in user's `user_id`.
+4. **How are passwords stored?** Salted `PBKDF2-HMAC-SHA256` hashing (`hashlib.pbkdf2_hmac`) and constant-time comparison (`hmac.compare_digest`).
+5. **Why TF-IDF instead of deep learning?** Transactions are short text strings; TF-IDF + Naive Bayes is fast, interpretable, runs offline, and avoids paid APIs.
+6. **What text cleaning did you apply?** Lowercasing, removing punctuation and receipt numbers, filtering domain-safe stopwords (`via`, `rs`, `inr`, `upi`), and tokenizing.
+7. **How did you prevent data leakage?** Grouped identical cleaned descriptions with `GroupShuffleSplit` so no description appeared in both train and test.
+8. **Why did Naive Bayes beat Random Forest?** Sparse high-dimensional TF-IDF n-grams with ~240 unique training descriptions suit Naive Bayes well, while trees overfit exact training words.
+9. **Why report Macro F1 alongside Accuracy?** Categories are imbalanced (e.g., Food has 1,551 rows vs Travel with 88); Macro F1 weights every category equally.
+10. **Why Isolation Forest for unusual spending?** It works without labeled fraud data and isolates unusual combinations of amount, frequency, and category ratio.
+11. **Why not label flagged items as "fraud"?** Legitimate big expenses (flights, medical bills) also look unusual—flagging them for review avoids false alarms.
+12. **Why leave-one-out category averages?** So a single huge expense does not inflate its own category average and hide itself.
+13. **Why walk-forward validation for forecasting?** Time-series data is ordered; random splits leak future months into training.
+14. **MAE vs RMSE?** MAE is average rupee error; RMSE penalizes larger errors more heavily.
+15. **What SQL concepts did you use?** `JOIN`, `GROUP BY`, `HAVING`, `CASE`, CTEs (`WITH`), `RANK()`, `LAG()`, and `SUM() OVER()`.
+16. **How are recurring expenses detected?** Group by merchant/description + category and keep items seen in `≥ 2` distinct months with amount spread `≤ 25%` of average.
+17. **What happens if an uploaded CSV omits categories?** Missing Expense categories are flagged and auto-filled by the saved TF-IDF + Naive Bayes pipeline during import.
+18. **How are new users with little data handled?** Unusual spending requires `≥ 15` expenses; forecasting requires `≥ 6` months. Otherwise friendly guidance messages are displayed.
+19. **What does `joblib` save?** The complete fitted scikit-learn `Pipeline` (`TfidfVectorizer` + trained classifier) in one portable file.
+20. **Limitation of SQLite on Streamlit Cloud?** The container filesystem resets on sleep/redeploy, so exporting CSV backups or migrating to MySQL/PostgreSQL is recommended for long-term storage.
+
+</details>
+
+---
+
+## 👤 Author & License
+
+**Harsh Abad**  
+Final-Year B.Tech Information Technology Student — Walchand Institute of Technology, Solapur
+
+[![GitHub](https://img.shields.io/badge/GitHub-harshabad07-181717?style=flat-square&logo=github)](https://github.com/harshabad07)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-harshabad07-0A66C2?style=flat-square&logo=linkedin)](https://linkedin.com/in/harshabad07)
+[![Email](https://img.shields.io/badge/Email-harshkabad07%40gmail.com-D14836?style=flat-square&logo=gmail&logoColor=white)](mailto:harshkabad07@gmail.com)
+
+This project is licensed under the [MIT License](LICENSE).
