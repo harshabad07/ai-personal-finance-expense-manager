@@ -310,7 +310,7 @@ def render_sidebar() -> None:
                 st.switch_page("app.py")
         else:
             st.page_link("app.py", label="Sign In / Register", icon="🔐")
-            st.caption("100% free & open-source stack. No bank credentials or paid APIs required.")
+            st.caption("Built with Python, SQL, pandas, scikit-learn & Streamlit. No bank credentials required.")
 
 
 def require_auth() -> Optional[dict]:

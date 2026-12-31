@@ -1,8 +1,7 @@
-"""Secure user authentication and demo account seeding for FinTrack.
+"""User authentication and demo account setup for FinTrack.
 
-Uses PBKDF2-HMAC-SHA256 with a cryptographically random 16-byte salt and
-310,000 iterations (OWASP-recommended baseline) plus constant-time verification
-via `hmac.compare_digest`. Requires zero paid APIs or external services.
+Hashes passwords using Python's built-in PBKDF2-HMAC-SHA256 with a random salt
+and verifies them with `hmac.compare_digest`. No paid APIs are needed.
 """
 
 import hashlib

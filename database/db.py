@@ -1,7 +1,7 @@
-"""SQLite database connection, initialization, and CRUD helpers for FinTrack.
+"""SQLite database helper functions for FinTrack.
 
-All queries use parameterized placeholders to prevent SQL injection and strictly
-filter by `user_id` to guarantee tenant/user-level data isolation.
+Uses parameterized SQL queries (?) to prevent SQL injection and filters every
+query by `user_id` so each user only accesses their own data.
 """
 
 import sqlite3

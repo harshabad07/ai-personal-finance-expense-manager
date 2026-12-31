@@ -93,7 +93,7 @@ def main() -> None:
                              border:1px solid #34D399; color:#A7F3D0; font-size:0.74rem;
                              font-weight:700; padding:0.25rem 0.7rem; border-radius:999px;
                              letter-spacing:0.05em; text-transform:uppercase;">
-                    100% Free &amp; Open-Source
+                    Python • SQL • NLP • Machine Learning
                 </span>
                 <h1 style="color:#FFFFFF !important; font-size:2.45rem; font-weight:800;
                            margin:0.9rem 0 0.45rem 0; line-height:1.12;">
